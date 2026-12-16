@@ -85,9 +85,6 @@ public final class SchedulingService {
 		}
 		requireApproved(me);
 		Event event = lockEvent(me);
-		if (!me.getType().canMeet()) {
-			throw ApiException.badRequest("cannotMeet");
-		}
 		var pkg = me.getParticipationPackage();
 		if (pkg != null && pkg.getMaxRequests() != null && Daos.packages.requestsSent(me.getId()) >= pkg.getMaxRequests()) {
 			throw new ApiException(HttpStatus.CONFLICT, "requestQuota", Map.of("max", pkg.getMaxRequests(), "package", pkg.getName()));
