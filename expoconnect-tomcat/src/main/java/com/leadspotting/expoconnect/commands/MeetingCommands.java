@@ -41,6 +41,9 @@ public final class MeetingCommands {
 	/** RequestMeeting [idempotencyKey], Data {recipientId | organizationId, date, time, durationMinutes, subject, message, locationPreference}. */
 	public static Object request(Call c) {
 		Participant me = c.me();
+		if (me.getType().isStaff()) {
+			c.staff();
+		}
 		return ViewMapper.meeting(SchedulingService.request(me, c.data(SchedulingService.RequestCommand.class), c.str("idempotencyKey")), me, c.lang());
 	}
 

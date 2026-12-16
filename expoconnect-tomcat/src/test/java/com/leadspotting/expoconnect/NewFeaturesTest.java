@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -133,6 +134,40 @@ class NewFeaturesTest {
 		assertThatThrownBy(() -> Db.tx(() -> SchedulingService.bookOnBehalf(fresh(w.buyer()), new BookCommand(w.autoExhibitor().getId(),
 				w.foodExhibitor().getId(), day, "16:00", 30, null, LocationPreference.TABLE, true)))).isInstanceOf(ApiException.class).extracting("code")
 				.isEqualTo("organizerOnly");
+	}
+
+	@Test
+	void staffCanInviteAnAttendeeAsThemselves() {
+		World w = TestFixture.create(0, 12, 2);
+		Participant organizer = TestFixture.staff(w, ParticipantType.ORGANIZER, "Orla Organizer");
+		Participant coordinator = TestFixture.staff(w, ParticipantType.COORDINATOR, "Coby Coordinator");
+		String day = w.day().toString();
+
+		for (Participant staff : List.of(organizer, coordinator)) {
+			ApiClient client = TestFixture.client(staff);
+			Participant recipient = staff == organizer ? w.foodExhibitor() : w.autoExhibitor();
+			var request = client.ok("RequestMeeting", "Data",
+					Map.of("recipientId", recipient.getId(), "date", day, "time", "10:00", "durationMinutes", 30));
+			long id = request.path("id").asLong();
+			Db.tx(() -> {
+				Meeting saved = Daos.meetings.find(id);
+				assertThat(saved.getRequester().getId()).isEqualTo(staff.getId());
+				assertThat(saved.getRecipient().getId()).isEqualTo(recipient.getId());
+				assertThat(saved.getStatus()).isEqualTo(MeetingStatus.PENDING);
+				assertThat(saved.getBookedBy()).isNull();
+			});
+			assertThat(client.ok("GetMeetings", "tab", "pending").path("meetings").get(0).path("id").asLong()).isEqualTo(id);
+		}
+
+		ApiClient client = TestFixture.client(organizer);
+		assertThat(client.post("RequestMeeting", "Data",
+				Map.of("recipientId", organizer.getId(), "date", day, "time", "11:00")).errorCode()).isEqualTo("selfMeeting");
+		TestFixture.block(w.foodExhibitor(), w.day(), "11:00", 30);
+		assertThat(client.post("RequestMeeting", "Data",
+				Map.of("recipientId", w.foodExhibitor().getId(), "date", day, "time", "11:00", "durationMinutes", 30)).status()).isEqualTo(409);
+		assertThat(client.ok("GetMeetings", "tab", "pending").path("meetings").size()).isEqualTo(1);
+		assertThat(TestFixture.client(w.buyer()).post("RequestMeeting", "Data",
+				Map.of("recipientId", coordinator.getId(), "date", day, "time", "11:00")).errorCode()).isEqualTo("cannotMeet");
 	}
 
 	@Test

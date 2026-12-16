@@ -614,7 +614,7 @@ function navItems() {
     items.push(['admin', 'admin.html']);
     // coordinators work the entrance desk: of event setup they get only the Arrivals tab
     items.push(isOrganizer() ? ['event', 'event.html'] : ['arrivals', 'event.html#arrivals']);
-    items.push(['reports', 'reports.html'], ['discover', 'discover.html']);
+    items.push(['reports', 'reports.html'], ['discover', 'discover.html'], ['meetings', 'meetings.html']);
   } else {
     items.push(['home', 'home.html'], ['discover', 'discover.html'], ['calendar', 'calendar.html'], ['meetings', 'meetings.html'],
       ['leads', 'leads.html'], ['company', 'company.html']);
@@ -986,28 +986,103 @@ async function runAction(action, m, onDone) {
  * Book a meeting with {person} (or propose a new time for {meeting}).
  * Shows the free slots both people share, per event day.
  */
-function openRequestDialog({ person, meeting = null, date = null, time = null, duration = null, onDone, companyMembers = 1 }) {
+function meetingInviteePicker(onChange) {
+  const input = h('input', { class: 'input', type: 'search', autocomplete: 'off',
+    'aria-label': t('request.invitee'), placeholder: t('calendar.searchPerson') });
+  const selected = h('div', { class: 'row wrap', hidden: true });
+  const results = h('div', { class: 'row wrap', role: 'group', 'aria-label': t('request.invitee') });
+  const status = h('div', { class: 'small muted', role: 'status' });
+  const more = h('button', { type: 'button', class: 'btn btn-outline btn-sm', hidden: true,
+    onclick: () => search(nextPage) }, t('common.more'));
+  let request;
+  let timer;
+  let nextPage;
+
+  function cancel() {
+    clearTimeout(timer);
+    request?.abort();
+  }
+
+  async function search(page) {
+    cancel();
+    const q = input.value.trim();
+    if (!q) return;
+    const current = request = new AbortController();
+    more.hidden = true;
+    status.textContent = t('common.loading');
+    try {
+      const result = await readApi('GetParticipants', { eventId: state.event.id, q, page, size: 12 }, current.signal);
+      if (current.signal.aborted) return;
+      for (const { participant } of result.items) {
+        results.append(h('button', { type: 'button', class: 'btn btn-outline btn-sm', onclick: () => choose(participant) },
+          avatarEl(participant, 'sm'), h('span', {}, participant.fullName, ' · ', participant.organization.name)));
+      }
+      nextPage = page + 1;
+      more.hidden = !result.hasMore;
+      status.textContent = results.childElementCount || result.hasMore ? '' : t('discover.noResults');
+    } catch (error) {
+      if (current.signal.aborted) return;
+      clear(status).append(error.message, ' ',
+        h('button', { type: 'button', class: 'btn btn-outline btn-sm', onclick: () => search(page) }, t('common.retry')));
+    }
+  }
+
+  function choose(person) {
+    cancel();
+    clear(results);
+    clear(status);
+    more.hidden = true;
+    input.hidden = true;
+    clear(selected).hidden = false;
+    selected.append(personEl(person, person.organization.name, 'sm'),
+      h('button', { type: 'button', class: 'btn btn-outline btn-sm', onclick: () => {
+        selected.hidden = true;
+        input.hidden = false;
+        input.value = '';
+        input.focus();
+        onChange(null);
+      } }, t('request.changeInvitee')));
+    selected.querySelector('button').focus();
+    onChange(person);
+  }
+
+  input.addEventListener('input', () => {
+    cancel();
+    clear(results);
+    clear(status);
+    more.hidden = true;
+    if (input.value.trim()) timer = setTimeout(() => search(0), 200);
+  });
+  return { element: h('div', { class: 'field' }, h('span', {}, t('request.invitee')), input, selected, status, results, more), input, cancel };
+}
+
+function openRequestDialog({ person = null, meeting = null, date = null, time = null, duration = null, onDone, companyMembers = 1 }) {
   if (state.approval && state.approval !== 'APPROVED') {
     toast(t(state.approval === 'REJECTED' ? 'approval.rejectedTitle' : 'approval.cantBook'), 'error');
     return;
   }
   const ev = state.event;
   const reschedule = !!meeting;
-  const company = person.organization || (person.orgId ? { id: person.orgId, name: person.orgName } : null);
+  const chooseInvitee = !person;
+  const company = person?.organization || (person?.orgId ? { id: person.orgId, name: person.orgName } : null);
   // "meet the company": anyone free from that company, picked by the system (spec 5.4)
   let toCompany = false;
-  let name = person.fullName;
+  let name = person?.fullName;
+  let availability;
+  let picker;
   const m = modal({
-    title: t(reschedule ? 'request.rescheduleTitle' : 'request.title'),
+    title: t(reschedule ? 'request.rescheduleTitle' : chooseInvitee ? 'request.book' : 'request.title'),
     subtitle: reschedule ? meetingTitle(meeting) : null,
     wide: true,
+    onClose: () => { picker?.cancel(); availability?.abort(); },
   });
-  const idempotencyKey = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+  const requestKeys = new Map();
   let selDay = date || (meeting ? meeting.date : null);
   let selTime = time;
   let dur = duration || (meeting ? meeting.durationMinutes : ev.defaultDurationMinutes);
   let days = [];
   let location = 'TABLE';
+  let submitting = false;
 
   const errorBox = h('div', { hidden: true });
   const dayTabs = h('div', { class: 'day-tabs', role: 'tablist' });
@@ -1027,7 +1102,7 @@ function openRequestDialog({ person, meeting = null, date = null, time = null, d
   const tableHint = h('p', { class: 'small table-hint', hidden: true });
 
   const sendBtn = h('button', { class: 'btn btn-primary', disabled: true, onclick: submit },
-    t(reschedule ? 'request.sendProposal' : 'request.send'));
+    t(reschedule ? 'request.sendProposal' : chooseInvitee ? 'request.sendInvitation' : 'request.send'));
 
   const whoSeg = !reschedule && company && companyMembers > 1 ? h('div', { class: 'seg wrap-seg', role: 'radiogroup', 'aria-label': t('request.who') },
     [[false, person.fullName.split(' ')[0]], [true, t('request.anyoneFrom', { company: company.name })]].map(([v, label]) => h('button', {
@@ -1043,35 +1118,65 @@ function openRequestDialog({ person, meeting = null, date = null, time = null, d
     }, label))) : null;
   const companyHint = h('p', { class: 'small muted', hidden: true }, t('request.companyHint', { company: company?.name || '', n: companyMembers }));
 
-  m.body.append(
-    h('div', { class: 'stack' },
-      personEl(person, personSub(person)),
-      whoSeg ? h('div', { class: 'field' }, h('span', {}, t('request.who')), whoSeg, companyHint) : null,
-      errorBox,
-      h('div', { class: 'row wrap', style: 'justify-content:space-between' },
-        h('label', { class: 'field' }, h('span', {}, t('request.day'))),
-        h('label', { class: 'row' }, h('span', { class: 'muted small' }, t('request.duration')), durSel)),
-      dayTabs,
-      h('div', { class: 'field' }, h('span', {}, t('request.time')), slotsBox),
-      reschedule ? null : h('label', { class: 'field' }, h('span', {}, t('request.subject')), subject),
-      reschedule ? null : h('label', { class: 'field' }, h('span', {}, `${t('request.message')} (${t('common.optional')})`), message),
-      reschedule ? null : h('div', { class: 'field' }, h('span', {}, t('request.location')), locSeg),
-      tableHint,
-    ));
+  if (chooseInvitee) {
+    picker = meetingInviteePicker(p => {
+      person = p;
+      name = p?.fullName;
+      selDay = null;
+      selTime = null;
+      errorBox.hidden = true;
+      load();
+    });
+    setTimeout(() => picker.input.focus(), 0);
+  }
+  const fields = h('fieldset', { class: 'stack', style: 'border:0;margin:0;padding:0;min-width:0' },
+    picker?.element || personEl(person, personSub(person)),
+    whoSeg ? h('div', { class: 'field' }, h('span', {}, t('request.who')), whoSeg, companyHint) : null,
+    errorBox,
+    h('div', { class: 'row wrap', style: 'justify-content:space-between' },
+      h('label', { class: 'field' }, h('span', {}, t('request.day'))),
+      h('label', { class: 'row' }, h('span', { class: 'muted small' }, t('request.duration')), durSel)),
+    dayTabs,
+    h('div', { class: 'field' }, h('span', {}, t('request.time')), slotsBox),
+    reschedule ? null : h('label', { class: 'field' }, h('span', {}, t('request.subject')), subject),
+    reschedule ? null : h('label', { class: 'field' }, h('span', {}, `${t('request.message')} (${t('common.optional')})`), message),
+    reschedule ? null : h('div', { class: 'field' }, h('span', {}, t('request.location')), locSeg),
+    tableHint);
+  m.body.append(fields);
   m.setFooter(h('button', { class: 'btn btn-ghost', onclick: () => m.close() }, t('common.cancel')), sendBtn);
 
   async function load() {
-    clear(slotsBox).append(loadingEl());
+    availability?.abort();
+    days = [];
+    clear(dayTabs);
+    clear(slotsBox);
+    tableHint.hidden = true;
+    sendBtn.disabled = true;
+    if (!person) {
+      slotsBox.append(h('p', { class: 'small muted' }, t('request.pickInvitee')));
+      return;
+    }
+    const current = availability = new AbortController();
+    slotsBox.append(loadingEl());
     try {
       const q = toCompany ? { company: company.id, duration: dur } : { with: person.id, duration: dur, exclude: meeting?.id };
-      days = (await api('GetAvailability', q)).days;
+      const result = await readApi('GetAvailability', q, current.signal);
+      if (current.signal.aborted) return;
+      days = result.days;
       if (!selDay || !days.some(d => d.date === selDay)) {
         selDay = (days.find(d => d.slots.some(s => s.free)) || days[0])?.date;
+      }
+      if (!days.length) {
+        selTime = null;
+        clear(slotsBox).append(h('p', { class: 'small muted' }, t('request.noSlots')));
+        return;
       }
       renderDays();
       renderSlots();
     } catch (err) {
-      clear(slotsBox).append(h('div', { class: 'alert error' }, err.message));
+      if (current.signal.aborted) return;
+      clear(slotsBox).append(h('div', { class: 'alert error', role: 'alert' }, err.message, ' ',
+        h('button', { type: 'button', class: 'btn btn-outline btn-sm', onclick: load }, t('common.retry'))));
     }
   }
 
@@ -1095,9 +1200,11 @@ function openRequestDialog({ person, meeting = null, date = null, time = null, d
   }
 
   function renderSlots() {
-    clear(slotsBox);
     const d = days.find(x => x.date === selDay);
     if (!d) return;
+    clear(slotsBox);
+    const picked = d.slots.find(s => s.free && s.time === selTime);
+    if (!picked) selTime = null;
     // a meeting at a table can't get one when every table is taken (booth and online meetings don't need one)
     const tableMatters = location === 'TABLE';
     for (const s of d.slots) {
@@ -1107,7 +1214,7 @@ function openRequestDialog({ person, meeting = null, date = null, time = null, d
       slotsBox.append(h('button', {
         type: 'button', class: `slot${s.time === selTime ? ' selected' : ''}${open ? ' open' : ''}${full ? ' no-table' : ''}`, disabled: !s.free,
         title: s.free ? `${s.time}–${s.end}${open ? ` · ${t('request.openToMeet', { name })}` : ''}${full ? ` · ${t('request.noTableSlot')}` : ''}` : slotReason(s.reason),
-        onclick: () => { selTime = s.time; renderSlots(); },
+        onclick: () => { selTime = s.time; errorBox.hidden = true; renderSlots(); },
       }, s.time));
     }
     if (d.slots.some(s => s.free && s.open)) {
@@ -1119,10 +1226,9 @@ function openRequestDialog({ person, meeting = null, date = null, time = null, d
         h('i', { class: 'no-table-dot' }), t('request.noTableLegend')));
     }
     if (!d.slots.some(s => s.free)) slotsBox.append(h('p', { class: 'muted small', style: 'grid-column:1/-1' }, t('request.noSlots')));
-    const picked = d.slots.find(s => s.time === selTime);
     tableHint.hidden = !(picked?.noTable && tableMatters);
     tableHint.textContent = tableHint.hidden ? '' : t(reschedule ? 'request.noTablePickedMove' : 'request.noTablePicked', { time: selTime });
-    sendBtn.disabled = !selTime;
+    sendBtn.disabled = submitting || !picked;
   }
 
   function showConflict(err) {
@@ -1137,25 +1243,42 @@ function openRequestDialog({ person, meeting = null, date = null, time = null, d
   }
 
   async function submit() {
-    if (!selDay || !selTime) return;
+    if (submitting || !person || !selDay || !selTime) return;
+    submitting = true;
     sendBtn.disabled = true;
+    fields.disabled = true;
+    errorBox.hidden = true;
     try {
       let r;
       if (reschedule) {
         r = await api('RescheduleMeeting', { id: meeting.id }, { date: selDay, time: selTime, durationMinutes: dur });
         toast(r.status === 'PENDING' ? t('request.moved') : t('request.proposed', { name }), 'ok');
       } else {
-        r = await api('RequestMeeting', { idempotencyKey }, {
+        const data = {
           recipientId: toCompany ? null : person.id, organizationId: toCompany ? company.id : null, date: selDay, time: selTime,
           durationMinutes: dur, subject: subject.value, message: message.value, locationPreference: location,
-        });
+        };
+        const payload = JSON.stringify(data);
+        if (!requestKeys.has(payload)) {
+          requestKeys.set(payload, crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+        }
+        r = await api('RequestMeeting', { idempotencyKey: requestKeys.get(payload) }, data);
         toast(toCompany ? t('request.sentCompany', { name: r.recipient.fullName, company: company.name }) : t('request.sent', { name }), 'ok');
       }
-      m.close();
+      if (m.el.isConnected) m.close();
       onDone?.(r);
     } catch (err) {
-      sendBtn.disabled = false;
-      if (err.status === 409) { showConflict(err); load(); } else showError(err);
+      if (err.status === 409 && m.el.isConnected) {
+        selTime = null;
+        showConflict(err);
+        load();
+      } else {
+        showError(err);
+      }
+    } finally {
+      submitting = false;
+      fields.disabled = false;
+      sendBtn.disabled = !selTime;
     }
   }
 

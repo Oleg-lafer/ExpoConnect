@@ -10,6 +10,15 @@ let tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'upcoming';
 const tabsEl = document.getElementById('tabs');
 const listEl = document.getElementById('list');
 
+function selectTab(key) {
+  tab = key;
+  history.replaceState(null, '', `?tab=${key}`);
+  load();
+}
+
+document.getElementById('book-meeting').addEventListener('click', () =>
+  openRequestDialog({ onDone: () => selectTab('pending') }));
+
 function card(m) {
   const me = state.me;
   const chips = [locationEl(m), statusEl(m.status), guestsChip(m)];
@@ -59,7 +68,7 @@ async function load() {
     for (const key of TABS) {
       tabsEl.append(h('button', {
         role: 'tab', class: key === tab ? 'active' : '', 'aria-selected': key === tab ? 'true' : 'false',
-        onclick: () => { tab = key; history.replaceState(null, '', `?tab=${key}`); load(); },
+        onclick: () => selectTab(key),
       }, t(`meetings.tab.${key}`), h('span', { class: 'count' }, data.counts[key] ?? 0)));
     }
     clear(listEl);

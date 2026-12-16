@@ -35,7 +35,9 @@ const exportMenu = h('div', { class: 'menu-list', hidden: true, style: 'min-widt
   h('button', { type: 'button', onclick: () => download('ExportSummary') }, icon('download', 15), t('admin.exportSummary')),
   h('button', { onclick: () => { exportMenu.hidden = true; window.print(); } }, icon('print', 15), t('admin.print')));
 toolsEl.append(
-  h('button', { class: 'btn btn-primary', onclick: bookDialog }, icon('plus', 16), h('span', { class: 'lbl' }, t('admin.book'))),
+  h('button', { class: 'btn btn-primary', type: 'button', 'aria-label': t('request.book'), onclick: () => openRequestDialog({ onDone: () => load() }) },
+    icon('plus', 16), h('span', { class: 'lbl' }, t('request.book'))),
+  h('button', { class: 'btn btn-outline', type: 'button', onclick: bookDialog }, icon('users', 16), t('admin.bookForAttendees')),
   h('div', { class: 'menu' },
     h('button', { class: 'btn btn-outline', 'aria-haspopup': 'true', onclick: e => { e.stopPropagation(); exportMenu.hidden = !exportMenu.hidden; } },
       icon('download', 16), h('span', { class: 'lbl' }, t('admin.export'))), exportMenu));
@@ -234,7 +236,7 @@ function personPicker(placeholder, onChange) {
 }
 
 function bookDialog() {
-  const d = modal({ title: t('admin.book'), subtitle: t('admin.bookHelp'), wide: true });
+  const d = modal({ title: t('admin.bookForAttendees'), subtitle: t('admin.bookHelp'), wide: true });
   let a = null, b = null, slot = null, bookDay = day, duration = ev.defaultDurationMinutes, location = 'TABLE', confirm = true;
   const slotsEl = h('div', { class: 'slots-grid' });
   const slotHint = h('p', { class: 'small muted' }, t('admin.pickBoth'));
