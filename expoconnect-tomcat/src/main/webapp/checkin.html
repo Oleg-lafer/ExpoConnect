@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .ci { max-width: 520px; margin: 0 auto; padding: 28px 22px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+    .ci .big { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; }
+    .ci .big.ok { background: var(--teal-50); color: var(--teal); }
+    .ci .big.info { background: var(--blue-50); color: var(--blue); }
+    .ci .big.warn { background: var(--warning-50); color: var(--warning); }
+    .ci h1 { font-size: 22px; }
+    .ci .table-code { font-size: 13px; color: var(--muted); }
+    .ci .mbox { width: 100%; text-align: start; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 8px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card ci" id="box"></section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/checkin.js"></script>
+</body>
+</html>

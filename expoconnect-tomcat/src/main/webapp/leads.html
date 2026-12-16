@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .lead-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .lead-filters button { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; color: var(--text-2); }
+    .lead-filters button.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .lead-filters .n { margin-inline-start: 6px; opacity: .7; font-variant-numeric: tabular-nums; }
+    .leads { display: grid; gap: 10px; }
+    .lead { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) minmax(170px, auto); gap: 14px; padding: 14px 16px; align-items: start; }
+    .lead .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+    .lead .txt { font-size: 13px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+    .lead .next { font-size: 13px; margin-top: 6px; }
+    .lead .next.due { color: #8A5A12; font-weight: 600; }
+    .lead .side { display: grid; gap: 6px; }
+    .lead .side select { font-size: 13px; height: 34px; }
+    .lead .side .small { color: var(--muted); }
+    .value { font-weight: 600; color: var(--teal); font-variant-numeric: tabular-nums; }
+    @media (max-width: 860px) { .lead { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="leads.title"></h1><p data-i18n="leads.subtitle"></p></div>
+      <div class="row wrap" id="tools"></div>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" hidden></div>
+    <div class="lead-filters" id="filters"></div>
+    <div class="leads" id="list"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/leads.js"></script>
+</body>
+</html>

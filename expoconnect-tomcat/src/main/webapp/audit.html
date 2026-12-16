@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .audit-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .audit-tools .input { max-width: 260px; }
+    .audit-tools select.input { max-width: 200px; }
+    .audit { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .audit th, .audit td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+    .audit th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; position: sticky; top: 0; background: var(--surface); }
+    .audit td.when { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .audit .act { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+    .audit .details { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+    .audit .ip { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 4px 0; }
+    @media (max-width: 760px) {
+      .audit thead { display: none; }
+      .audit tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+      .audit td { border: 0; padding: 0; }
+      .audit td.when { grid-column: 2; grid-row: 1; }
+      .audit td.who { grid-column: 1; grid-row: 1; font-weight: 600; }
+      .audit td.what, .audit td.details, .audit td.ip { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="audit.title"></h1><p data-i18n="audit.subtitle"></p></div>
+      <div class="row wrap" id="tools"></div>
+    </div>
+    <div class="audit-tools" id="filters"></div>
+    <div class="card" style="padding:6px 12px 12px">
+      <div style="overflow-x:auto"><table class="audit" id="table"></table></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/audit.js"></script>
+</body>
+</html>

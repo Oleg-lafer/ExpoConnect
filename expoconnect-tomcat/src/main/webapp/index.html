@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B · LeadSpotting</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body { background: radial-gradient(1200px 600px at 85% -10%, rgba(15,157,122,.16), transparent 60%),
+                        radial-gradient(900px 500px at -10% 110%, rgba(27,110,194,.16), transparent 60%), var(--bg); min-height: 100vh; }
+    .login { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; }
+    .login-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 36px; }
+    .login-top img { height: 30px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: start; margin-bottom: 44px; }
+    .hero h1 { font-size: 34px; }
+    .hero h1 em { font-style: normal; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { color: var(--text-2); font-size: 16px; margin-top: 10px; }
+    .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .points { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+    .points li { display: flex; gap: 10px; align-items: flex-start; color: var(--text-2); }
+    .points .ic { color: var(--teal); margin-top: 2px; }
+    .auth { padding: 22px; display: grid; gap: 14px; }
+    .auth .seg { width: 100%; }
+    .auth .seg button { flex: 1; }
+    .auth form { display: grid; gap: 12px; }
+    .auth .hint { font-size: 12px; color: var(--muted); }
+    .auth .note { font-size: 12px; color: var(--text-2); background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 10px; }
+    .demo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .fcard.super { border-color: var(--navy); background: linear-gradient(160deg, #0B1D3A, #163A6B); color: #fff; }
+    .fcard.super .role { color: var(--lime); }
+    .fcard.super .who span, .fcard.super .muted { color: rgba(255,255,255,.75) !important; }
+    .auth h2 { font-size: 18px; }
+    .signup-cta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border); }
+    .signup-cta > span:first-child { font-weight: 500; }
+    .fcard { text-align: start; cursor: pointer; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border); transition: transform .15s, box-shadow .15s, border-color .15s; }
+    .fcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--blue); }
+    .fcard .role { font-size: 12px; font-weight: 600; color: var(--teal); }
+    .others { margin-top: 18px; }
+    .others-list { max-height: 360px; overflow: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; padding: 8px 14px 14px; }
+    .others-list button { border: 0; background: none; text-align: start; padding: 8px; border-radius: 10px; cursor: pointer; }
+    .others-list button:hover { background: var(--surface-2); }
+    @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; } .featured { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) {
+      .login { padding: 18px 14px 40px; }
+      .login-top { margin-bottom: 20px; }
+      .login-top img { height: 24px; }
+      .others-list { grid-template-columns: minmax(0, 1fr); }
+      .featured { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .fcard { padding: 12px; gap: 8px; }
+      .fcard .avatar.lg { --size: 40px; }
+      .fcard .who span { display: none; }
+      .hero { margin-bottom: 28px; }
+      .hero h1 { font-size: 26px; }
+      .hero p { font-size: 15px; }
+      .points { display: none; }
+      .auth { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login">
+    <div class="login-top">
+      <img src="assets/ls-logo.gif" alt="LeadSpotting">
+      <button class="btn btn-ghost btn-sm" id="lang"></button>
+    </div>
+    <section class="hero">
+      <div>
+        <div class="chip" style="margin-bottom:12px" data-i18n="app.name"></div>
+        <h1 id="title"></h1>
+        <p id="subtitle" data-i18n="login.subtitle"></p>
+        <div class="meta" id="meta"></div>
+        <ul class="points" id="points"></ul>
+      </div>
+      <div class="card auth" id="auth"><p role="status" data-i18n="common.loading">Loading…</p></div>
+    </section>
+    <section id="demo" hidden>
+      <div class="demo-head">
+        <div><h2 data-i18n="auth.demoTitle"></h2><p class="muted small" data-i18n="auth.demoSub"></p></div>
+      </div>
+      <div class="featured" id="featured"></div>
+      <div class="card others">
+        <div class="card-head"><h2 data-i18n="login.others"></h2>
+          <div class="search" style="width:min(280px,100%)">
+            <input class="input" id="q" data-i18n-ph="login.searchPlaceholder">
+          </div>
+        </div>
+        <div class="others-list" id="others"></div>
+      </div>
+    </section>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 860px; }
+    .settings section.card { padding: 18px 20px; min-width: 0; }
+    .settings h2 { font-size: 17px; margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+    .settings h2 + p { margin: 0 0 14px; }
+    .prefs { width: 100%; border-collapse: collapse; }
+    .prefs th, .prefs td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: start; font-size: 14px; }
+    .prefs th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+    .prefs td.c, .prefs th.c { text-align: center; width: 90px; }
+    .prefs td small { display: block; color: var(--muted); }
+    .prefs input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--blue); }
+    .feed-url { display: flex; gap: 8px; align-items: center; }
+    .feed-url input { flex: 1; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px; }
+    .qr-box { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+    .qr-box img { width: 180px; height: 180px; border: 1px solid var(--border); border-radius: 10px; background: #fff; padding: 6px; }
+    .secret { font-family: ui-monospace, Consolas, monospace; letter-spacing: .08em; word-break: break-all; background: var(--bg); padding: 6px 10px; border-radius: 8px; }
+    .codes { display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 24px; font-family: ui-monospace, Consolas, monospace; font-size: 15px; background: var(--bg); padding: 12px 16px; border-radius: 10px; }
+    .signins li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .signins { list-style: none; padding: 0; margin: 0; }
+    .status-on { color: var(--teal); font-weight: 600; }
+    .danger-zone { border-color: color-mix(in srgb, #C0392B 40%, var(--border)); }
+    @media (max-width: 600px) {
+      .settings section.card { padding: 14px; }
+      .prefs th, .prefs td { padding: 8px 3px; }
+      .prefs td.c, .prefs th.c { width: 52px; }
+      .prefs th { font-size: 10.5px; letter-spacing: 0; }
+      .prefs td small { font-size: 12px; }
+      .feed-url { flex-direction: column; align-items: stretch; }
+      .kv { grid-template-columns: 1fr; gap: 2px; }
+      .kv .muted { margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="settings.title"></h1><p data-i18n="settings.subtitle"></p></div>
+    </div>
+    <div class="settings" id="settings"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

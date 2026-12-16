@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .ev-card { padding: 18px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+    .ev-card > * { min-width: 0; }
+    .ev-card.current { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27,110,194,.12); }
+    .ev-card h2 { font-size: 17px; }
+    .ev-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ev-stats div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+    .ev-stats b { display: block; font-size: 18px; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .ev-stats span { font-size: 11.5px; color: var(--muted); }
+    .linkbox { display: flex; gap: 6px; align-items: center; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 6px 6px 6px 10px; }
+    .linkbox code { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: left; }
+    .ev-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .st-DRAFT { background: #EEF1F5; color: #475569; } .st-OPEN { background: var(--blue-50); color: var(--blue); }
+    .st-LIVE { background: var(--teal-50); color: var(--teal); } .st-ENDED, .st-ARCHIVED { background: #F1F5F9; color: var(--muted); }
+    .mail { border-bottom: 1px solid var(--border); padding: 12px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+    .mail:last-child { border-bottom: 0; }
+    .mail pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border-radius: 8px; padding: 10px; margin: 6px 0 0; max-height: 220px; overflow: auto; unicode-bidi: plaintext; }
+    .mail summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .mail summary::-webkit-details-marker { display: none; }
+    .sys { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .sys div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+    .sys b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .sys span { font-size: 12px; color: var(--muted); }
+    .sys .warn b { color: #9B2C2C; }
+    .backups { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; font-size: 13px; }
+    .backups li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; border-bottom: 1px solid var(--border); padding: 5px 0; }
+    .backups code { direction: ltr; min-width: 0; overflow-wrap: anywhere; }
+    @media (max-width: 520px) { .ev-grid { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="events.title"></h1><p data-i18n="events.subtitle"></p></div>
+      <button class="btn btn-primary" id="new"></button>
+    </div>
+    <div class="ev-grid" id="list"></div>
+    <section class="card" style="margin-top:24px" id="system-card">
+      <div class="card-head"><h2 data-i18n="system.title"></h2><div class="row wrap" id="system-tools"></div></div>
+      <div class="card-body" id="system"></div>
+    </section>
+    <section class="card" style="margin-top:24px">
+      <div class="card-head"><h2 data-i18n="outbox.title"></h2><span class="muted small" id="smtp"></span></div>
+      <div class="card-body" id="outbox"></div>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/events.js"></script>
+</body>
+</html>

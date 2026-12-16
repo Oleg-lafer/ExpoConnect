@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; margin-bottom: 10px; }
+    .filters .more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: center; }
+    .toggles { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+    .toggle[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .saved { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .saved .chip { cursor: pointer; padding-inline-end: 4px; }
+    .saved .chip .x { border: 0; background: none; cursor: pointer; padding: 0 4px; color: var(--muted); display: inline-flex; }
+    .saved .chip:hover { border-color: var(--blue); }
+    .search { position: relative; }
+    .ac { position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .ac button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 8px 12px; border: 0; background: none; text-align: start; cursor: pointer; font-size: 13.5px; }
+    .search .ac svg { position: static; transform: none; color: var(--muted); }
+    .ac button:hover, .ac button.on { background: var(--surface-2); }
+    .ac .kind { margin-inline-start: auto; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .pcard { display: flex; flex-direction: column; gap: 12px; padding: 16px; position: relative; }
+    .pcard.fav { box-shadow: inset 0 0 0 2px #F5C451, var(--shadow-sm); }
+    .pcard.sponsored { padding-top: 26px; }
+    .sponsor-tag { position: absolute; top: 0; inset-inline-start: 16px; display: inline-flex; gap: 4px; align-items: center; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: #8A5A12; background: var(--warning-50); padding: 3px 8px; border-radius: 0 0 8px 8px; }
+    .more-btn { margin: 8px 0 4px; min-width: 200px; }
+    .pcard.hiddenmark { opacity: .6; }
+    .pcard .top { display: flex; gap: 12px; align-items: flex-start; }
+    .pcard .org { flex: 1; min-width: 0; }
+    .pcard .org b { display: block; font-size: 15px; }
+    .pcard .marks { display: flex; gap: 2px; }
+    .pcard .marks .on { color: #E8A317; }
+    .pcard .desc { color: var(--text-2); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pcard .reason { font-size: 12px; color: var(--teal); display: flex; gap: 4px; align-items: center; font-weight: 500; }
+    .pcard .foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+    .bars { display: grid; grid-template-columns: max-content 1fr 32px; gap: 4px 10px; align-items: center; font-size: 12px; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+    .bar { height: 6px; border-radius: 3px; background: #E2E8F0; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--gradient); }
+    .results-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    #list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    @media (max-width: 860px) {
+      .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .filters .search { grid-column: 1 / -1; }
+      .filters .more { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .toggles { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+    @media (max-width: 420px) { #list { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="discover.title"></h1><p data-i18n="discover.subtitle"></p></div>
+    </div>
+    <div class="card filters">
+      <label class="search"><span id="search-ic"></span><input class="input" id="q" data-i18n-ph="discover.searchPh" aria-label="Search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ac"><div class="ac" id="ac" role="listbox" hidden></div></label>
+      <select class="input" id="type" aria-label="Type"></select>
+      <select class="input" id="category" aria-label="Sector"></select>
+      <select class="input" id="country" aria-label="Country"></select>
+      <div class="more">
+        <select class="input" id="language" aria-label="Language"></select>
+        <select class="input" id="market" aria-label="Target market"></select>
+        <select class="input" id="available" aria-label="Free on"></select>
+        <div class="toggles" id="toggles"></div>
+      </div>
+    </div>
+    <div class="saved" id="saved"></div>
+    <div class="results-head"><span class="muted" id="count"></span><span id="save-slot"></span></div>
+    <div class="grid" id="list"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/discover.js"></script>
+</body>
+</html>

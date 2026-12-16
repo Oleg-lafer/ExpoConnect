@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .qr-card { border: 1px solid var(--border); border-radius: 14px; background: #fff; padding: 16px; display: grid; gap: 8px; justify-items: center; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+    .qr-card .ev { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .qr-card .ev img { height: 22px; width: 22px; border-radius: 5px; }
+    .qr-card .code { font-size: 34px; font-weight: 700; color: var(--navy); line-height: 1; }
+    .qr-card .zone { font-size: 12px; color: var(--text-2); }
+    .qr-card .qr { width: 170px; height: 170px; }
+    .qr-card .qr svg { width: 100%; height: 100%; display: block; }
+    .qr-card .scan { font-size: 13px; font-weight: 600; }
+    .qr-card .scan-he { font-size: 13px; font-weight: 600; direction: rtl; font-family: Heebo, sans-serif; }
+    .qr-card .link { font-size: 9px; color: var(--muted); word-break: break-all; direction: ltr; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      .page-head { display: none !important; }
+      .qr-grid { grid-template-columns: repeat(3, 1fr); gap: 8mm; }
+      .qr-card { border: 1px dashed #94A3B8; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="qr.title"></h1><p data-i18n="qr.subtitle"></p></div>
+      <div class="row wrap" id="tools"></div>
+    </div>
+    <div class="qr-grid" id="grid"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/qr.js"></script>
+</body>
+</html>

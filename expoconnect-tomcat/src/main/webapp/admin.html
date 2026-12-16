@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+    .kpi { padding: 16px 18px; }
+    .kpi b { display: block; font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi span { color: var(--text-2); font-size: 13px; }
+    .kpi.hl { background: var(--navy); border-color: var(--navy); }
+    .kpi.hl b, .kpi.hl span { color: #fff; }
+    .kpi.warn b { color: var(--warning); }
+    .kpi.live b::after { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); margin-inline-start: 8px; vertical-align: middle; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 50% { opacity: .3; } }
+    .chart svg { width: 100%; height: 220px; display: block; }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; }
+    .hbar { display: grid; grid-template-columns: minmax(110px, max-content) 1fr 34px; gap: 8px 10px; align-items: center; font-size: 13px; }
+    .hbar .track { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+    .hbar .track i { display: block; height: 100%; border-radius: 5px; }
+    .tgrid { display: grid; gap: 2px; font-size: 10px; min-width: 720px; }
+    .tgrid .lbl { font-weight: 600; color: var(--text-2); font-size: 11px; white-space: nowrap; padding-inline-end: 6px; align-self: center; }
+    .tgrid .hd { color: var(--muted); text-align: start; }
+    .tgrid .cell { height: 18px; border-radius: 3px; background: var(--surface-2); }
+    .tgrid .cell.on { background: var(--blue); cursor: pointer; }
+    .tgrid .cell.on.st-CHECKED_IN, .tgrid .cell.on.st-COMPLETED { background: var(--teal); }
+    .tgrid .cell.on.st-RESCHEDULE_PROPOSED { background: var(--purple); }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filters .input { width: auto; }
+    td .person .who b { font-size: 13px; }
+    td .person { min-width: 0; max-width: 175px; }
+    td .row .btn { flex-shrink: 0; }
+    .reg-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
+    .reg-row:first-child { border-top: 0; padding-top: 0; }
+    .reg-row .need { font-size: 12.5px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .reg-row .acts { display: flex; gap: 8px; }
+    .admin-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .event-pick-wrap { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--text-2); font-weight: 600; }
+    .event-pick { width: auto; max-width: min(460px, 100%); font-weight: 600; }
+    .day-seg { max-width: 100%; overflow-x: auto; }
+    .day-seg button { white-space: nowrap; }
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; max-height: 220px; overflow: auto; }
+    .slots-grid button { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 8px; padding: 7px 4px; cursor: pointer; font-variant-numeric: tabular-nums; }
+    .slots-grid button.no-table { border: 1.5px dotted var(--warning); background: var(--warning-50); color: var(--warning); }
+    .slots-grid button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .slots-grid button:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+    .picker { position: relative; }
+    .picker .suggest { position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 5; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); max-height: 220px; overflow: auto; }
+    .picker .suggest button { display: flex; width: 100%; gap: 8px; align-items: center; padding: 8px 10px; border: 0; background: none; text-align: start; cursor: pointer; }
+    .picker .suggest button:hover { background: var(--surface-2); }
+    .picked { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; }
+    .picked .person { flex: 1; min-width: 0; }
+    .m-cards { display: none; }
+    @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .reg-row { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 720px) {
+      .kpi { padding: 12px 14px; }
+      .kpi b { font-size: 24px; }
+      .kpi span { font-size: 12px; }
+      .admin-tools .btn .lbl { display: none; }
+      .chart svg { height: 180px; }
+      #meetings table.data { display: none; }
+      .m-cards { display: grid; gap: 8px; }
+      .m-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+      .m-card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .m-card .pp { display: grid; gap: 6px; }
+      .m-card .acts { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+      .filters .input { flex: 1; min-width: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="admin.title"></h1><p data-i18n="admin.subtitle"></p></div>
+      <div class="admin-tools no-print" id="tools"></div>
+    </div>
+    <div class="row wrap" style="justify-content:space-between;margin-bottom:14px;gap:10px">
+      <div class="seg day-seg" id="days" role="tablist"></div>
+    </div>
+    <section class="card" id="regs" style="margin-bottom:16px" hidden>
+      <div class="card-head"><h2><span data-i18n="admin.registrations"></span> <span class="badge" id="regCount"></span></h2></div>
+      <div class="card-body" id="regList"></div>
+    </section>
+    <section class="card" id="chat-reports" style="margin-bottom:16px" hidden>
+      <div class="card-head"><h2><span data-i18n="admin.chatReports"></span> <span class="badge" id="reportCount"></span></h2></div>
+      <div class="card-body" id="reportList"></div>
+    </section>
+    <div class="grid kpis" id="kpis"></div>
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <section class="card chart">
+        <div class="card-head"><h2 data-i18n="admin.perHour"></h2>
+          <div class="legend"><span><i style="background:var(--blue)"></i><span data-i18n="admin.planned"></span></span><span><i style="background:var(--teal)"></i><span data-i18n="admin.held"></span></span></div>
+        </div>
+        <div class="card-body" id="chart" dir="ltr"></div>
+      </section>
+      <section class="card"><div class="card-head"><h2 data-i18n="admin.bySector"></h2></div><div class="card-body hbar" id="sectors"></div></section>
+    </div>
+    <section class="card" style="margin-bottom:16px">
+      <div class="card-head"><h2 data-i18n="admin.tables"></h2><span class="muted small" id="occ"></span></div>
+      <div class="card-body table-wrap" id="tables"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2 data-i18n="admin.meetings"></h2></div>
+      <div class="card-body">
+        <div class="filters">
+          <input class="input" id="q" data-i18n-ph="admin.searchPh" style="min-width:220px">
+          <select class="input" id="status"></select>
+        </div>
+        <div class="table-wrap" id="meetings"></div>
+      </div>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

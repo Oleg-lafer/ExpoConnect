@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd" version="6.0">
+
+	<display-name>ExpoConnect</display-name>
+
+	<!-- form fields and JSON are UTF-8 (Hebrew names, messages) -->
+	<request-character-encoding>UTF-8</request-character-encoding>
+	<response-character-encoding>UTF-8</response-character-encoding>
+
+	<!-- startup: settings, database connection pool, schema (Flyway), demo data, background jobs -->
+	<listener>
+		<listener-class>com.leadspotting.expoconnect.web.AppListener</listener-class>
+	</listener>
+
+	<servlet>
+		<servlet-name>ExpoConnectEndpoints</servlet-name>
+		<servlet-class>com.leadspotting.expoconnect.web.ExpoConnectEndpointServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>ExpoConnectEndpoints</servlet-name>
+		<url-pattern>/ExpoConnect.jsp</url-pattern>
+		<url-pattern>/google-callback.jsp</url-pattern>
+	</servlet-mapping>
+
+	<welcome-file-list>
+		<welcome-file>index.html</welcome-file>
+	</welcome-file-list>
+
+	<!-- the API signs people in with a token, not with Tomcat's HTTP session -->
+	<session-config>
+		<session-timeout>1</session-timeout>
+		<tracking-mode>COOKIE</tracking-mode>
+	</session-config>
+</web-app>

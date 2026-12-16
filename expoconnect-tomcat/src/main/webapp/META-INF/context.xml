@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+	<!-- the fictional demo event and people (the "pick a demo person" sign-in); false on a real server -->
+	<Parameter name="expo.demo-login" value="false" override="false"/>
+	<Parameter name="expo.seed" value="false" override="false"/>
+</Context>

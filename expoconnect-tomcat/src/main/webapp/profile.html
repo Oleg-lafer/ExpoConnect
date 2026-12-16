@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .avail { display: grid; grid-template-columns: minmax(120px, 1fr) auto auto auto; gap: 10px 12px; align-items: center; }
+    .avail select { width: auto; }
+    .block-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .block-row:last-child { border-bottom: 0; }
+    .gcal { display: flex; gap: 12px; align-items: flex-start; }
+    .gcal .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--blue-50); color: var(--blue); display: grid; place-items: center; flex-shrink: 0; }
+    .profile-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+    .profile-head .grow { flex: 1; min-width: 0; }
+    .products { margin: 0; padding-inline-start: 18px; display: grid; gap: 2px; font-size: 13.5px; }
+    @media (max-width: 520px) { .avail { grid-template-columns: 1fr 1fr; } .avail b { grid-column: 1 / -1; } .avail select { width: 100%; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head"><h1 data-i18n="profile.title"></h1></div>
+    <div class="grid side">
+      <div class="stack" style="gap:16px">
+        <section class="card card-pad" id="profile"></section>
+        <section class="card">
+          <div class="card-head"><h2 data-i18n="company.title"></h2><button class="btn btn-outline btn-sm" id="edit-company"></button></div>
+          <div class="card-body" id="company"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 data-i18n="profile.linkedin"></h2></div>
+          <div class="card-body stack">
+            <p class="muted small" data-i18n="profile.linkedinHelp"></p>
+            <form class="row wrap" id="li-form">
+              <input class="input" id="li" data-i18n-ph="profile.linkedinPh" style="flex:1;min-width:220px" autocomplete="off">
+              <button class="btn btn-primary" type="submit" data-i18n="common.save"></button>
+              <button class="btn btn-outline" type="button" id="my-brief" data-i18n="profile.myBrief"></button>
+            </form>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 data-i18n="profile.availability"></h2></div>
+          <div class="card-body stack">
+            <p class="muted small" data-i18n="profile.availabilityHelp"></p>
+            <div class="avail" id="avail"></div>
+            <div><button class="btn btn-primary" id="save-avail" data-i18n="common.save"></button></div>
+          </div>
+        </section>
+      </div>
+      <div class="stack" style="gap:16px">
+        <section class="card">
+          <div class="card-head"><h2 data-i18n="profile.google"></h2></div>
+          <div class="card-body" id="google"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 data-i18n="profile.blocks"></h2></div>
+          <div class="card-body" id="blocks"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

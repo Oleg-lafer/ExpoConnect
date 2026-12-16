@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .mrow { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .mrow:hover .who b { color: var(--blue); }
+    .mrow:last-child { border-bottom: 0; }
+    .mrow .t { line-height: 1.2; }
+    .mrow .t b { display: block; font-size: 15px; }
+    .mrow .t span { font-size: 12px; color: var(--muted); }
+    .match { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .match:last-child { border-bottom: 0; }
+    .match .reason { font-size: 12px; color: var(--teal); display: flex; gap: 4px; align-items: center; margin: 4px 0 8px; }
+    .act { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .act a { text-decoration: none; color: inherit; background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px; display: grid; gap: 2px; }
+    .act a:hover { background: var(--blue-50); }
+    .act b { font-size: 22px; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .act span { font-size: 12px; color: var(--text-2); }
+    .act a.warn b { color: var(--warning); }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 id="greeting"></h1>
+        <p id="sub"></p>
+      </div>
+      <div class="row">
+        <a class="btn btn-outline" href="discover.html" data-i18n="home.discoverMore"></a>
+        <a class="btn btn-primary" href="calendar.html" data-i18n="home.viewCalendar"></a>
+      </div>
+    </div>
+    <div class="grid cols-4" id="stats" style="margin-bottom:16px"></div>
+    <div class="grid side">
+      <div class="stack" style="gap:16px">
+        <section class="card"><div class="card-head"><h2 data-i18n="home.awaiting"></h2></div><div class="card-body" id="awaiting"></div></section>
+        <section class="card"><div class="card-head"><h2 data-i18n="home.next"></h2></div><div class="card-body" id="next"></div></section>
+      </div>
+      <div class="stack" style="gap:16px">
+        <section class="card"><div class="card-head"><h2 data-i18n="home.activity"></h2><a class="btn btn-ghost btn-sm" href="company.html#stats" data-i18n="home.allStats"></a></div><div class="card-body" id="activity"></div></section>
+        <section class="card"><div class="card-head"><h2 data-i18n="home.matches"></h2></div><div class="card-body" id="matches"></div></section>
+      </div>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

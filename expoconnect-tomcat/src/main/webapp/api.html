@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .api-intro { padding: 16px 18px; margin-bottom: 14px; display: grid; gap: 8px; font-size: 14px; }
+    .api-intro code, .op code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; background: var(--bg); padding: 1px 5px; border-radius: 5px; }
+    .api-search { max-width: 340px; margin-bottom: 12px; }
+    .tag { margin-bottom: 10px; padding: 0; overflow: hidden; }
+    .tag > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .tag > summary::-webkit-details-marker { display: none; }
+    .tag[open] > summary { border-bottom: 1px solid var(--border); }
+    .op { border-bottom: 1px solid var(--border); }
+    .op:last-child { border-bottom: 0; }
+    .op > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 16px; }
+    .op > summary::-webkit-details-marker { display: none; }
+    .op > summary:hover { background: var(--bg); }
+    .op .path { font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; direction: ltr; text-align: left; }
+    .op .sum { color: var(--muted); font-size: 13px; }
+    .verb { font: 700 11px/1 ui-monospace, Consolas, monospace; padding: 5px 0; border-radius: 6px; text-align: center; color: #fff; }
+    .verb.get { background: #1B6EC2; } .verb.post { background: #0F9D7A; } .verb.put { background: #B7791F; } .verb.delete { background: #C0392B; } .verb.patch { background: #6B46C1; }
+    .op-body { padding: 4px 16px 14px; display: grid; gap: 10px; font-size: 13px; }
+    .op-body h4 { margin: 6px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+    .params { border-collapse: collapse; width: 100%; }
+    .params td { padding: 4px 8px 4px 0; border-bottom: 1px dashed var(--border); vertical-align: top; }
+    .schema { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; background: var(--bg); padding: 10px 12px; border-radius: 8px; white-space: pre; overflow-x: auto; direction: ltr; text-align: left; margin: 0; }
+    @media (max-width: 600px) { .op > summary { grid-template-columns: 58px minmax(0, 1fr); } .op .sum { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="apiDocs.title"></h1><p data-i18n="apiDocs.subtitle"></p></div>
+      <div class="row wrap" id="tools"></div>
+    </div>
+    <div id="docs"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/api.js"></script>
+</body>
+</html>

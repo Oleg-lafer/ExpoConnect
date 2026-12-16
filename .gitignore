@@ -1,0 +1,15 @@
+/expoconnect-tomcat/target/
+/gateway/target/
+/expoconnect-tomcat/client-pages/
+/dist/
+/output/
+.env
+.env.*
+*.clixml
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.log

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .co-head { display: flex; gap: 14px; align-items: center; padding: 16px 18px; margin-bottom: 16px; flex-wrap: wrap; }
+    .co-head .avatar { --size: 56px; }
+    .co-head .grow { flex: 1; min-width: 190px; }
+    .members { display: grid; gap: 8px; }
+    .member { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; }
+    .member .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .member .acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .cm-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--border); cursor: pointer; }
+    .cm-row:hover { background: var(--surface-2); }
+    .cm-row:first-child { border-top: 0; }
+    .cm-row .t b { display: block; font-variant-numeric: tabular-nums; }
+    .cm-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .cm-filters .input { width: auto; }
+    .scope-seg { margin-bottom: 14px; }
+    @media (max-width: 760px) {
+      .member { grid-template-columns: minmax(0, 1fr); }
+      .member .acts { justify-content: flex-start; }
+      .cm-row { grid-template-columns: 70px minmax(0, 1fr); }
+      .cm-row > :nth-child(n+3) { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="company.title"></h1><p data-i18n="company.subtitle"></p></div>
+      <div class="row wrap" id="tools"></div>
+    </div>
+    <section class="card co-head" id="head"></section>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="panel"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/integrations.js"></script>
+  <script src="js/company.js"></script>
+</body>
+</html>

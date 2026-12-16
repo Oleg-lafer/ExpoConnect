@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .setup-tabs { margin-bottom: 16px; }
+    .sec { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    .sec > *, .grid > * { min-width: 0; }
+    .sec h3 { font-size: 14px; color: var(--navy); padding-top: 4px; }
+    .linkbox { display: flex; gap: 6px; align-items: center; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 6px 6px 6px 10px; }
+    .linkbox code { flex: 1; min-width: 0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: left; }
+    /* a solid bar under the form that stays in view while scrolling (not a button floating over the fields) */
+    .sticky-save { position: sticky; bottom: 0; z-index: 5; margin-top: 16px; padding: 12px 16px; display: flex; justify-content: flex-end; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 -6px 18px rgba(11, 29, 58, .08); }    body.has-tabbar .sticky-save { bottom: calc(68px + env(safe-area-inset-bottom)); }
+    .rows { display: grid; gap: 8px; }
+    .erow { display: grid; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .erow.sector { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 80px auto; }
+    .erow.table { grid-template-columns: 90px minmax(0, 1fr) 80px 110px auto; }
+    .erow input[type=color] { width: 40px; height: 38px; padding: 2px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); }
+    .erow .acts { display: flex; gap: 4px; align-items: center; }
+    /* the header and every package row share one set of columns (subgrid), so the headings sit over their fields */
+    .pkg-table { display: grid; grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) 90px 100px 100px max-content max-content; gap: 8px; }
+    .pkg-table > .rows { display: contents; }
+    .erow.pkg { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    .erow.pkg.head { border-color: transparent; padding-block: 0; background: none; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .toolbar .search { flex: 1; min-width: 200px; }
+    .toolbar > select.input { width: auto; }
+    @media (max-width: 560px) { .toolbar > select.input { flex: 1; } .toolbar .btn { flex: 1 1 auto; } }
+    .people { display: grid; gap: 8px; }
+    .prow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .prow .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .prow .acts { display: flex; gap: 4px; }
+    .member-picker { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+    .member-picker details { border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .member-picker summary { padding: 12px; font-weight: 600; cursor: pointer; }
+    .member-picker-body { gap: 8px; padding: 0 12px 12px; }
+    .member-options { max-height: 36vh; overflow-y: auto; }
+    .member-options:empty, .member-picker-body p:empty, .member-selection:empty { display: none; }
+    .member-option { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; cursor: pointer; }
+    .member-option:hover, .member-option:focus-within { background: var(--surface-2); }
+    .member-option > span { display: grid; overflow-wrap: anywhere; }
+    .member-selection { gap: 6px; margin-block: 12px; }
+    .member-selection button { cursor: pointer; }
+    .pkg-bought { background: var(--teal-50); color: var(--teal); border-color: transparent; }
+    .arr-bar { height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+    .arr-bar i { display: block; height: 100%; background: var(--gradient); transition: width .3s; }
+    .arow.arrived { border-color: var(--teal-50); background: linear-gradient(90deg, var(--teal-50), var(--surface) 60%); }
+    [dir=rtl] .arow.arrived { background: linear-gradient(270deg, var(--teal-50), var(--surface) 60%); }
+    .appr-PENDING { background: var(--warning-50); color: #8A5A12; } .appr-APPROVED { background: var(--teal-50); color: var(--teal); } .appr-REJECTED { background: var(--danger-50); color: var(--danger); }
+    .co-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .co { padding: 14px; display: grid; gap: 8px; }
+    .co .top { display: flex; gap: 10px; align-items: center; }
+    .logo-edit { display: flex; gap: 12px; align-items: center; }
+    .logo-edit .avatar { --size: 56px; }
+    .venue-edit { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 12px; align-items: start; }
+    .map-stage.editing { cursor: crosshair; }
+    .map-label { position: absolute; transform: translate(-50%, 8px); font-size: 10px; font-weight: 700; background: rgba(255,255,255,.9); padding: 0 4px; border-radius: 4px; pointer-events: none; white-space: nowrap; }
+    .pin-list { display: grid; gap: 2px; max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; }
+    .pin-item { display: flex; align-items: center; gap: 4px; border-radius: 8px; }
+    .pin-item.on { background: var(--blue-50); }
+    .pin-item .pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 8px; text-align: start; cursor: pointer; }
+    .pin-item .pick .ic { color: var(--teal); margin-inline-start: auto; }
+    @media (max-width: 860px) { .venue-edit { grid-template-columns: minmax(0, 1fr); } .pin-list { max-height: 240px; } }
+    @media (max-width: 720px) {
+      .erow.sector { grid-template-columns: 44px minmax(0, 1fr) auto; }
+      .erow.sector .he, .erow.sector .cnt { grid-column: 2 / -1; }
+      .erow.table { grid-template-columns: 1fr 1fr; }
+      .erow.table .acts { grid-column: 1 / -1; justify-content: flex-end; }
+      .pkg-table { grid-template-columns: minmax(0, 1fr); }
+      .erow.pkg { grid-template-columns: 44px 1fr 1fr; }
+      .erow.pkg.head { display: none; }
+      .erow.pkg > label { grid-column: 1 / -1; }
+      .erow.pkg .acts { grid-column: 1 / -1; justify-content: flex-end; }
+      .prow { grid-template-columns: minmax(0, 1fr) auto; }
+      .prow .meta { grid-column: 1 / -1; order: 3; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 data-i18n="setup.title"></h1><p id="sub"></p></div>
+    </div>
+    <div class="tabs setup-tabs" id="tabs" role="tablist"></div>
+    <div id="panel"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/app.js?v=3"></script>
+  <script src="js/integrations.js"></script>
+  <script src="js/event.js?v=3"></script>
+</body>
+</html>

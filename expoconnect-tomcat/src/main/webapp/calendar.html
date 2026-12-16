@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpoConnect B2B</title>
+  <link rel="icon" href="assets/small-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/calendar.css">
+</head>
+<body class="cal-body">
+  <div class="cal-app" id="app">
+    <aside class="cal-side" id="side" aria-label="Calendar sidebar">
+      <button class="create-btn" id="create"><span class="plus" id="create-ic"></span><span data-i18n="calendar.create"></span></button>
+      <div class="mini" id="mini"></div>
+      <div class="side-section">
+        <h4 data-i18n="calendar.show"></h4>
+        <div id="filters"></div>
+      </div>
+      <div class="side-section">
+        <h4 data-i18n="calendar.event"></h4>
+        <div class="event-info" id="event-info"></div>
+      </div>
+      <div class="side-section" id="gcal"></div>
+    </aside>
+    <section class="cal-main">
+      <div class="cal-toolbar">
+        <button class="btn btn-ghost btn-icon" id="toggle-side" aria-label="Menu"></button>
+        <button class="btn btn-outline" id="today" data-i18n="calendar.today"></button>
+        <button class="btn btn-ghost btn-icon" id="prev" aria-label="Previous"></button>
+        <button class="btn btn-ghost btn-icon" id="next" aria-label="Next"></button>
+        <h2 id="title"></h2>
+        <span class="spacer"></span>
+        <span class="hint" data-i18n="calendar.hint"></span>
+        <select class="view-select" id="view-select" aria-label="View">
+          <option value="day" data-i18n="calendar.view.day"></option>
+          <option value="week" data-i18n="calendar.view.week"></option>
+          <option value="month" data-i18n="calendar.view.month"></option>
+          <option value="schedule" data-i18n="calendar.view.schedule"></option>
+        </select>
+      </div>
+      <div class="cal-view" id="view"></div>
+    </section>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/calendar.js"></script>
+</body>
+</html>
