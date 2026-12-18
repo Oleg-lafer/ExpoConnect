@@ -83,7 +83,9 @@ if (!organizer) togglesEl.append(favBtn, hiddenBtn);
 
 const nudgeBox = nudge();
 if (nudgeBox) list.before(nudgeBox);
-let timer;
+const SEARCH_DELAY = 500;
+let searchTimer;
+let resultsRequest;
 
 // filter menus: countries, languages and target markets of the people in the event
 const facets = await api('GetFacets', { eventId: state.event.id }).catch(() => ({ countries: [], languages: [], markets: [] }));
@@ -151,8 +153,15 @@ function saveDialog() {
 // ---------------------------------------------------------------- autocomplete
 let acItems = [];
 let acIndex = -1;
-let acTimer;
-function closeAc() { ac.hidden = true; q.setAttribute('aria-expanded', 'false'); acIndex = -1; }
+let suggestionsRequest;
+let suggestionsDismissed = false;
+function closeAc() {
+  suggestionsRequest?.abort();
+  acItems = [];
+  ac.hidden = true;
+  q.setAttribute('aria-expanded', 'false');
+  acIndex = -1;
+}
 function pickAc(item) {
   closeAc();
   if (item.kind === 'sector') { catSel.value = item.value; q.value = ''; }
@@ -169,23 +178,41 @@ function drawAc() {
   ac.hidden = !acItems.length;
   q.setAttribute('aria-expanded', String(!ac.hidden));
 }
-q.addEventListener('input', () => {
-  clearTimeout(timer); timer = setTimeout(load, 300);
-  clearTimeout(acTimer);
-  const term = q.value.trim();
-  if (term.length < 2) { acItems = []; closeAc(); return; }
-  acTimer = setTimeout(async () => {
-    try { acItems = await api('GetSuggestions', { eventId: state.event.id, q: term }); acIndex = -1; drawAc(); } catch { closeAc(); }
-  }, 150);
+async function loadSuggestions(term) {
+  if (term.length < 2 || document.activeElement !== q) return;
+  const request = new AbortController();
+  suggestionsRequest = request;
+  try {
+    const items = await readApi('GetSuggestions', { eventId: state.event.id, q: term }, request.signal);
+    if (request.signal.aborted) return;
+    acItems = items;
+    drawAc();
+  } catch {
+    if (!request.signal.aborted) closeAc();
+  } finally {
+    if (suggestionsRequest === request) suggestionsRequest = undefined;
+  }
+}
+
+q.addEventListener('input', event => {
+  clearTimeout(searchTimer);
+  resultsRequest?.abort();
+  closeAc();
+  suggestionsDismissed = false;
+  if (event.isComposing) return;
+  searchTimer = setTimeout(() => {
+    load();
+    if (!suggestionsDismissed) loadSuggestions(q.value.trim());
+  }, SEARCH_DELAY);
 });
 q.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { suggestionsDismissed = true; closeAc(); return; }
   if (ac.hidden) return;
   if (e.key === 'ArrowDown') { e.preventDefault(); acIndex = Math.min(acItems.length - 1, acIndex + 1); drawAc(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); acIndex = Math.max(-1, acIndex - 1); drawAc(); }
   else if (e.key === 'Enter' && acIndex >= 0) { e.preventDefault(); pickAc(acItems[acIndex]); }
-  else if (e.key === 'Escape') closeAc();
 });
-q.addEventListener('blur', () => setTimeout(closeAc, 120));
+q.addEventListener('blur', closeAc);
 
 // ---------------------------------------------------------------- cards
 const BREAKDOWN = [['activity', 30], ['need', 25], ['products', 20], ['geography', 10], ['availability', 10], ['extra', 5]];
@@ -263,17 +290,24 @@ function card(r) {
 }
 
 async function load() {
+  clearTimeout(searchTimer);
+  closeAc();
+  resultsRequest?.abort();
+  const request = new AbortController();
+  resultsRequest = request;
   const params = query();
   history.replaceState(null, '', params.toString() ? `?${params}` : 'discover.html');
-  clear(list).append(loadingEl());
+  list.setAttribute('aria-busy', 'true');
+  clear(list).append(...Array.from({ length: 3 }, () => h('div', { class: 'card skeleton-card', 'aria-hidden': 'true' },
+    h('div', { class: 'skeleton-line' }), h('div', { class: 'skeleton-line' }), h('div', { class: 'skeleton-line' }))));
   clear(saveSlot);
   const filtered = [...params.keys()].length > 0;
   if (!organizer && filtered) saveSlot.append(h('button', { class: 'btn btn-ghost btn-sm', onclick: saveDialog }, icon('bookmark', 14), t('discover.saveSearch')));
   try {
     // one page at a time (best matches first); "Show more" adds the next page
-    const seq = ++loadSeq;
-    const first = await api('GetParticipants', { ...Object.fromEntries(params), eventId: state.event.id, page: 0, size: PAGE });
-    if (seq !== loadSeq) return;
+    const getPage = page => readApi('GetParticipants', { ...Object.fromEntries(params), eventId: state.event.id, page, size: PAGE }, request.signal);
+    const first = await getPage(0);
+    if (request.signal.aborted) return;
     count.textContent = t('discover.results', { n: first.total });
     clear(list);
     if (!first.total) list.append(h('p', { class: 'empty', style: 'grid-column:1/-1' }, t(favorites ? 'discover.noFavorites' : 'discover.noResults')));
@@ -281,25 +315,31 @@ async function load() {
     let page = 0;
     let more = first.hasMore;
     const moreBtn = h('button', { class: 'btn btn-outline more-btn', onclick: async () => {
+      if (request.signal.aborted || moreBtn.disabled) return;
       moreBtn.disabled = true;
       try {
-        const next = await api('GetParticipants', { ...Object.fromEntries(params), eventId: state.event.id, page: page + 1, size: PAGE });
-        if (seq !== loadSeq) return;
+        const next = await getPage(page + 1);
+        if (request.signal.aborted) return;
         page++;
         more = next.hasMore;
         next.items.forEach(r => moreWrap.before(card(r)));
         if (!more) moreWrap.remove(); else moreBtn.disabled = false;
-      } catch (err) { showError(err); moreBtn.disabled = false; }
+      } catch (err) {
+        if (!request.signal.aborted) { showError(err); moreBtn.disabled = false; }
+      }
     } }, t('discover.showMore'));
     const moreWrap = h('div', { style: 'grid-column:1/-1;display:flex;justify-content:center' }, moreBtn);
     if (more) list.append(moreWrap);
   } catch (err) {
-    clear(list);
-    showError(err);
+    if (!request.signal.aborted) {
+      count.textContent = '';
+      clear(list).append(h('p', { class: 'alert error', role: 'alert' }, err.message));
+    }
+  } finally {
+    if (!request.signal.aborted) list.removeAttribute('aria-busy');
   }
 }
 const PAGE = 48;
-let loadSeq = 0;
 
 [typeSel, catSel, countrySel, langSel, marketSel, availSel].forEach(s => s.addEventListener('change', load));
 apply(location.search);
