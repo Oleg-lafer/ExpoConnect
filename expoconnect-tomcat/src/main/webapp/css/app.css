@@ -565,3 +565,12 @@ table.data tr:hover td { background: var(--surface-2); }
 .pkg-box { margin: 14px 0 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border)); background: color-mix(in srgb, var(--c) 6%, var(--surface)); display: grid; gap: 6px; }
 .pkg-box .track { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--c) 15%, #fff); overflow: hidden; }
 .pkg-box .track i { display: block; height: 100%; background: var(--c); border-radius: 99px; }
+/* Loading placeholders for dashboard sections and participant cards */
+.skeleton-card, .skeleton-row, .skeleton-stat { display: grid; align-content: center; gap: 10px; }
+.skeleton-card { min-height: 200px; padding: 16px; }
+.skeleton-row { min-height: 78px; border-bottom: 1px solid var(--border); }
+.skeleton-row:last-child { border-bottom: 0; }
+.skeleton-stat { min-height: 64px; padding: 10px; }
+.skeleton-line { min-height: 12px; width: 75%; border-radius: var(--radius-sm); background: var(--border); }
+.skeleton-line:first-child { width: 45%; }
+.skeleton-line:nth-child(3) { width: 60%; }

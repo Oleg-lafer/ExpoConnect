@@ -112,22 +112,28 @@ function step(dir) {
 function go(day) { S.anchor = day; S.mini = day.slice(0, 8) + '01'; refresh(); }
 function setView(v) { S.view = v; viewSelect.value = v; writePref('expo.cal.view', v); refresh(); }
 
-let loadSeq = 0;
+let calendarRequest;
 async function refresh() {
   closePopover();
   const [from, to] = range();
   history.replaceState(null, '', `?view=${S.view}&date=${S.anchor}`);
-  const seq = ++loadSeq;
+  calendarRequest?.abort();
+  const request = new AbortController();
+  calendarRequest = request;
   try {
-    const data = await api('GetCalendar', { from, to });
-    if (seq !== loadSeq) return;
+    const data = await readApi('GetCalendar', { from, to }, request.signal);
+    if (request.signal.aborted) return;
     S.data = data;
     renderTitle();
     renderMini();
     renderFilters();
     renderGoogle();
     renderView();
-  } catch (err) { showError(err); }
+  } catch (err) {
+    if (!request.signal.aborted) showError(err);
+  } finally {
+    if (calendarRequest === request) calendarRequest = undefined;
+  }
 }
 
 function renderTitle() {

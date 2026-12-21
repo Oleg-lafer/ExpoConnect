@@ -100,7 +100,7 @@ function barChart(buckets) {
 }
 
 function load(refresh = false) {
-  return Promise.all([loadDashboard(refresh), loadMeetings(refresh === true ? 'refresh' : false)]);
+  return Promise.all([loadDashboard(refresh), loadMeetings(refresh === true ? 'refresh' : 'reset')]);
 }
 
 let dashboardRequest = 0;
@@ -152,24 +152,55 @@ async function loadDashboard(refresh) {
 
 // a busy day can have hundreds of meetings: 100 at a time, "Show more" for the rest
 const MEETINGS_PAGE = 100;
-let meetingsPages = 1;
-let meetingsRequest = 0;
+const MEETINGS_REFRESH_SIZE = 2 * MEETINGS_PAGE;
+let meetingsList = [];
+let meetingsPages = 0;
+let meetingsFilter = '';
+let meetingsRequest;
 
-/** more = true: one more page on top of what's shown (the refresh keeps that many pages). */
-async function loadMeetings(more = false) {
-  const current = ++meetingsRequest;
-  if (more === true) meetingsPages++; else if (more !== 'refresh') meetingsPages = 1;
-  const params = new URLSearchParams({ day, size: MEETINGS_PAGE });
-  if (q.value.trim()) params.set('q', q.value.trim());
-  if (statusSel.value) params.set('status', statusSel.value);
+function meetingFilters() {
+  return { day, q: q.value.trim(), status: statusSel.value };
+}
+
+async function loadMeetings(mode = 'reset') {
+  const filters = meetingFilters();
+  const filterKey = JSON.stringify(filters);
+  const sameFilter = filterKey === meetingsFilter;
+  if (mode === 'more' && (!sameFilter || !meetingsPages || meetingsRequest)) return;
+  if (mode === 'refresh' && meetingsRequest) return;
+
+  meetingsRequest?.abort();
+  const request = new AbortController();
+  meetingsRequest = request;
+  const more = mode === 'more';
+  const pageCount = mode === 'refresh' && sameFilter ? Math.max(1, meetingsPages) : 1;
+  const getPage = (page, size) => readApi('GetEventMeetings', { ...filters, page, size }, request.signal);
   try {
-    const pages = await Promise.all(Array.from({ length: meetingsPages }, (_, i) => api('GetEventMeetings', { ...Object.fromEntries(params), page: i })));
-    if (current !== meetingsRequest) return;
-    const r = pages[pages.length - 1];
-    const list = pages.flatMap(x => x.items);
-    const moreBtn = r.hasMore ? h('div', { style: 'display:flex;justify-content:center;padding:12px' },
-      h('button', { class: 'btn btn-outline', onclick: () => loadMeetings(true) },
-        t('admin.showMoreMeetings', { n: r.total - list.length }))) : null;
+    let pages;
+    if (more) {
+      pages = [await getPage(meetingsPages, MEETINGS_PAGE)];
+    } else {
+      // Refresh adjacent pages in pairs using the API's 200-item page size.
+      const requests = Array.from({ length: Math.floor(pageCount / 2) },
+        (_, page) => getPage(page, MEETINGS_REFRESH_SIZE));
+      if (pageCount % 2) requests.push(getPage(pageCount - 1, MEETINGS_PAGE));
+      pages = await Promise.all(requests);
+    }
+    if (request.signal.aborted || filterKey !== JSON.stringify(meetingFilters())) return;
+    const lastPage = pages.at(-1);
+    const items = pages.flatMap(page => page.items);
+    const list = more ? [...new Map([...meetingsList, ...items].map(m => [m.id, m])).values()] : items;
+    meetingsFilter = filterKey;
+    meetingsList = list;
+    meetingsPages = more ? meetingsPages + 1 : pageCount;
+    // A shrinking result set may make some of the refreshed pages empty.
+    meetingsPages = Math.min(meetingsPages, Math.max(1, Math.ceil(lastPage.total / MEETINGS_PAGE)));
+    const moreBtn = lastPage.hasMore ? h('div', { style: 'display:flex;justify-content:center;padding:12px' },
+      h('button', { class: 'btn btn-outline', onclick: async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try { await loadMeetings('more'); } finally { button.disabled = false; }
+      } }, t('admin.showMoreMeetings', { n: lastPage.total - meetingsPages * MEETINGS_PAGE }))) : null;
     const table = h('table', { class: 'data' },
       h('thead', {}, h('tr', {}, [t('admin.time'), t('admin.who'), t('admin.status'), t('admin.location'), ''].map(x => h('th', {}, x)))),
       h('tbody', {}, list.map(m => h('tr', {},
@@ -192,7 +223,12 @@ async function loadMeetings(more = false) {
       h('div', { class: 'top' }, h('span', { class: 'muted small' }, m.locationText || '—'), h('div', { class: 'acts' }, adminActions(m))))));
     clear(meetingsEl).append(...(list.length ? [table, cards, moreBtn] : [h('p', { class: 'empty' }, t('meetings.empty'))]).filter(Boolean));
     markExpo('operations-meetings-ready');
-  } catch (err) { if (current === meetingsRequest) showError(err); }
+  } catch (err) {
+    if (!request.signal.aborted && filterKey === JSON.stringify(meetingFilters())) showError(err);
+    request.abort();
+  } finally {
+    if (meetingsRequest === request) meetingsRequest = undefined;
+  }
 }
 
 // ---------------------------------------------------------------- book a meeting on someone's behalf

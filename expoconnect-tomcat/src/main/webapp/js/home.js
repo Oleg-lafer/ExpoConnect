@@ -39,14 +39,30 @@ function meetingRow(m, withActions) {
 const activityEl = document.getElementById('activity');
 let refreshId = 0;
 
+function skeletonTiles(count, className) {
+  return Array.from({ length: count }, () => h('div', { class: className, 'aria-hidden': 'true' },
+    h('div', { class: 'skeleton-line' }), h('div', { class: 'skeleton-line' })));
+}
+
 function refresh() {
   const current = ++refreshId;
-  for (const section of [statsEl, awaitingEl, nextEl, matchesEl, activityEl]) clear(section).append(loadingEl());
+  if (current === 1) {
+    statsEl.append(...skeletonTiles(4, 'card stat skeleton-stat'));
+    awaitingEl.append(...skeletonTiles(1, 'skeleton-row'));
+    nextEl.append(...skeletonTiles(2, 'skeleton-row'));
+    matchesEl.append(...skeletonTiles(2, 'skeleton-row'));
+    activityEl.append(h('div', { class: 'act' }, skeletonTiles(3, 'skeleton-stat')));
+  }
+  for (const section of [statsEl, awaitingEl, nextEl, matchesEl, activityEl]) section.setAttribute('aria-busy', 'true');
   const render = (request, update, ...sections) => request.then(result => {
     if (current === refreshId) update(result);
   }).catch(error => {
     if (current === refreshId) {
       for (const section of sections) clear(section).append(h('p', { class: 'alert error', role: 'alert' }, error.message));
+    }
+  }).finally(() => {
+    if (current === refreshId) {
+      for (const section of sections) section.removeAttribute('aria-busy');
     }
   });
   return Promise.all([
